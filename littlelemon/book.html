@@ -1,0 +1,410 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<style>
+    main {
+        padding: 40px 20px !important;
+    }
+    
+    .booking-wrapper {
+        display: flex;
+        gap: 60px;
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0;
+        align-items: flex-start;
+        justify-content: space-between;
+    }
+    
+    .booking-form-section {
+        flex: 1;
+        min-width: 400px;
+    }
+    
+    .bookings-section {
+        flex: 1;
+        min-width: 400px;
+    }
+    
+    .booking-heading {
+        font-size: 32px;
+        font-weight: bold;
+        margin-bottom: 35px;
+        color: #000;
+        font-family: 'Georgia', serif;
+        line-height: 1.2;
+    }
+    
+    .booking-form {
+        background-color: #fff;
+    }
+    
+    .form-group {
+        margin-bottom: 20px;
+    }
+    
+    .form-group label {
+        display: block;
+        margin-bottom: 5px;
+        font-weight: normal;
+        color: #000;
+        font-size: 15px;
+        font-family: 'Georgia', serif;
+    }
+    
+    .form-group input,
+    .form-group select {
+        width: 100%;
+        padding: 8px 10px;
+        border: 1px solid #ccc;
+        border-radius: 0;
+        font-size: 15px;
+        font-family: 'Georgia', serif;
+        background-color: #fff;
+        color: #000;
+        box-sizing: border-box;
+        height: 38px;
+        line-height: 22px;
+    }
+    
+    .form-group input::placeholder {
+        color: #999;
+        font-style: normal;
+    }
+    
+    .form-group input[type="date"] {
+        cursor: pointer;
+        position: relative;
+        padding-right: 30px;
+    }
+    
+    .form-group input[type="date"]::-webkit-calendar-picker-indicator {
+        cursor: pointer;
+        opacity: 1;
+        position: absolute;
+        right: 8px;
+        width: 20px;
+        height: 20px;
+    }
+    
+    .form-group select {
+        cursor: pointer;
+        appearance: none;
+        background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+        background-repeat: no-repeat;
+        background-position: right 8px center;
+        background-size: 16px;
+        padding-right: 35px;
+    }
+    
+    .form-group input:focus,
+    .form-group select:focus {
+        outline: none;
+        border-color: #2d5016;
+        border-width: 1px;
+    }
+    
+    .reserve-button {
+        width: 100%;
+        background-color: #2d5016;
+        color: #fff;
+        padding: 10px 20px;
+        border: none;
+        border-radius: 0;
+        font-size: 15px;
+        font-weight: normal;
+        font-family: 'Georgia', serif;
+        cursor: pointer;
+        transition: background-color 0.2s;
+        margin-top: 5px;
+        height: 38px;
+    }
+    
+    .reserve-button:hover {
+        background-color: #1f350f;
+    }
+    
+    .reserve-button:disabled {
+        background-color: #ccc;
+        cursor: not-allowed;
+    }
+    
+    .error-message {
+        color: #d32f2f;
+        margin-top: 8px;
+        padding: 8px;
+        background-color: #ffebee;
+        border-radius: 0;
+        display: none;
+        font-size: 13px;
+        font-family: 'Georgia', serif;
+    }
+    
+    .success-message {
+        color: #2e7d32;
+        margin-top: 8px;
+        padding: 8px;
+        background-color: #e8f5e9;
+        border-radius: 0;
+        display: none;
+        font-size: 13px;
+        font-family: 'Georgia', serif;
+    }
+    
+    .bookings-display {
+        background-color: #fff;
+        padding-top: 0;
+    }
+    
+    .bookings-display h2 {
+        color: #000;
+        margin-bottom: 25px;
+        font-size: 24px;
+        font-weight: bold;
+        font-family: 'Georgia', serif;
+        line-height: 1.2;
+    }
+    
+    .booking-item {
+        padding: 8px 0;
+        margin-bottom: 0;
+        color: #000;
+        font-size: 15px;
+        font-family: 'Georgia', serif;
+        border-bottom: none;
+        line-height: 1.6;
+    }
+    
+    .booking-item:not(:last-child) {
+        margin-bottom: 12px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid #f0f0f0;
+    }
+    
+    .no-booking {
+        color: #666;
+        font-style: italic;
+        padding: 10px 0;
+        text-align: left;
+        font-size: 15px;
+        font-family: 'Georgia', serif;
+    }
+    
+    @media (max-width: 968px) {
+        .booking-wrapper {
+            flex-direction: column;
+            gap: 40px;
+        }
+        
+        .booking-form-section,
+        .bookings-section {
+            min-width: 100%;
+        }
+    }
+</style>
+
+<div class="booking-wrapper">
+    <div class="booking-form-section">
+        <h1 class="booking-heading">Make a reservation</h1>
+        
+        <form class="booking-form" id="bookingForm">
+            <div class="form-group">
+                <label for="name">Name:</label>
+                <input type="text" id="name" name="name" placeholder="Your Name" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="reservation_date">Reservation date:</label>
+                <input type="date" id="reservation_date" name="reservation_date" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="reservation_time">Reservation time:</label>
+                <select id="reservation_time" name="reservation_time" required>
+                    <option value="">Select time</option>
+                    <option value="10">10 AM</option>
+                    <option value="11">11 AM</option>
+                    <option value="12">12 PM</option>
+                    <option value="13">1 PM</option>
+                    <option value="14">2 PM</option>
+                    <option value="15">3 PM</option>
+                    <option value="16">4 PM</option>
+                    <option value="17">5 PM</option>
+                    <option value="18">6 PM</option>
+                    <option value="19">7 PM</option>
+                    <option value="20">8 PM</option>
+                </select>
+            </div>
+            
+            <div class="error-message" id="errorMessage"></div>
+            <div class="success-message" id="successMessage"></div>
+            
+            <button type="submit" class="reserve-button" id="submitButton">Reserve</button>
+        </form>
+    </div>
+    
+    <div class="bookings-section">
+        <div class="bookings-display" id="bookingsDisplay">
+            <h2 id="bookingsHeading">Bookings For <span id="selectedDate"></span></h2>
+            <div id="bookingsList"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Set current date as default when page loads
+    document.addEventListener('DOMContentLoaded', function() {
+        const dateInput = document.getElementById('reservation_date');
+        const today = new Date().toISOString().split('T')[0];
+        dateInput.value = today;
+        dateInput.min = today; // Prevent selecting past dates
+        
+        // Format and display current date
+        updateSelectedDateDisplay(today);
+        
+        // Load bookings for current date
+        loadBookings(today);
+        
+        // Refresh bookings when date changes
+        dateInput.addEventListener('change', function() {
+            const selectedDate = this.value;
+            updateSelectedDateDisplay(selectedDate);
+            loadBookings(selectedDate);
+            // Reset time selection when date changes
+            document.getElementById('reservation_time').value = '';
+        });
+        
+        // Handle form submission
+        document.getElementById('bookingForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            submitBooking();
+        });
+    });
+    
+    function formatDateForDisplay(dateString) {
+        // Convert YYYY-MM-DD to YYYY-MM-DD format for display (as shown in images)
+        // Images show format like "2022-12-13"
+        return dateString;
+    }
+    
+    function updateSelectedDateDisplay(dateString) {
+        const dateDisplay = document.getElementById('selectedDate');
+        dateDisplay.textContent = formatDateForDisplay(dateString);
+    }
+    
+    function loadBookings(date) {
+        const bookingsList = document.getElementById('bookingsList');
+        
+        // Use Fetch API to get bookings
+        fetch(`/api/reservations?date=${date}`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.length === 0) {
+                    bookingsList.innerHTML = '<div class="no-booking">No Booking</div>';
+                } else {
+                    let html = '';
+                    data.forEach(booking => {
+                        const timeSlots = {
+                            10: '10 AM', 11: '11 AM', 12: '12 PM',
+                            13: '1 PM', 14: '2 PM', 15: '3 PM',
+                            16: '4 PM', 17: '5 PM', 18: '6 PM',
+                            19: '7 PM', 20: '8 PM'
+                        };
+                        const timeDisplay = timeSlots[booking.reservation_slot] || `${booking.reservation_slot} PM`;
+                        html += `<div class="booking-item">${booking.first_name} - ${timeDisplay}</div>`;
+                    });
+                    bookingsList.innerHTML = html;
+                }
+                
+                // Update available slots
+                updateAvailableSlots(data);
+            })
+            .catch(error => {
+                console.error('Error loading bookings:', error);
+                bookingsList.innerHTML = '<div class="no-booking">Error loading bookings</div>';
+            });
+    }
+    
+    function updateAvailableSlots(bookings) {
+        const timeSelect = document.getElementById('reservation_time');
+        const bookedSlots = bookings.map(b => b.reservation_slot);
+        
+        // Enable all slots first
+        Array.from(timeSelect.options).forEach(option => {
+            if (option.value) {
+                option.disabled = false;
+            }
+        });
+        
+        // Disable booked slots
+        bookedSlots.forEach(slot => {
+            const option = timeSelect.querySelector(`option[value="${slot}"]`);
+            if (option) {
+                option.disabled = true;
+            }
+        });
+    }
+    
+    function submitBooking() {
+        const form = document.getElementById('bookingForm');
+        const formData = {
+            first_name: document.getElementById('name').value,
+            reservation_date: document.getElementById('reservation_date').value,
+            reservation_slot: parseInt(document.getElementById('reservation_time').value)
+        };
+        
+        const errorMessage = document.getElementById('errorMessage');
+        const successMessage = document.getElementById('successMessage');
+        const submitButton = document.getElementById('submitButton');
+        
+        // Hide previous messages
+        errorMessage.style.display = 'none';
+        successMessage.style.display = 'none';
+        submitButton.disabled = true;
+        
+        // Use Fetch API to submit booking
+        fetch('/api/bookings', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(formData)
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.message && data.message.includes('already booked')) {
+                errorMessage.textContent = data.message;
+                errorMessage.style.display = 'block';
+            } else if (data.id) {
+                successMessage.textContent = 'Reservation successful!';
+                successMessage.style.display = 'block';
+                
+                // Reset form (keep date)
+                document.getElementById('name').value = '';
+                document.getElementById('reservation_time').value = '';
+                
+                // Reload bookings
+                loadBookings(formData.reservation_date);
+                
+                // Hide success message after 3 seconds
+                setTimeout(() => {
+                    successMessage.style.display = 'none';
+                }, 3000);
+            } else {
+                // Validation errors
+                const errorText = Object.values(data).flat().join(', ');
+                errorMessage.textContent = errorText;
+                errorMessage.style.display = 'block';
+            }
+        })
+        .catch(error => {
+            console.error('Error submitting booking:', error);
+            errorMessage.textContent = 'An error occurred. Please try again.';
+            errorMessage.style.display = 'block';
+        })
+        .finally(() => {
+            submitButton.disabled = false;
+        });
+    }
+</script>
+{% endblock %}

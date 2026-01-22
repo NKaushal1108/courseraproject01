@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<style>
+    .menu-container {
+        max-width: 800px;
+        margin: 0 auto;
+    }
+    
+    .menu-heading {
+        font-size: 36px;
+        font-weight: bold;
+        margin-bottom: 30px;
+        color: #333;
+    }
+    
+    .menu-list {
+        list-style: none;
+        padding: 0;
+    }
+    
+    .menu-item {
+        margin-bottom: 15px;
+        padding: 10px 0;
+    }
+    
+    .menu-item a {
+        color: #8B4513;
+        text-decoration: none;
+        font-size: 18px;
+        font-weight: 500;
+    }
+    
+    .menu-item a:hover {
+        text-decoration: underline;
+    }
+    
+    .menu-price {
+        color: #000;
+        font-size: 16px;
+        margin-left: 5px;
+    }
+</style>
+
+<div class="menu-container">
+    <h1 class="menu-heading">Menu</h1>
+    
+    <ul class="menu-list">
+        {% for item in menu %}
+            <li class="menu-item">
+                <a href="{% url 'menu_item' item.id %}">
+                    {{ item.name }}
+                </a>
+                <span class="menu-price">${{ item.price }}</span>
+            </li>
+        {% endfor %}
+    </ul>
+</div>
+{% endblock %}
